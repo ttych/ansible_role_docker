@@ -29,15 +29,15 @@ docker_requirements_packages:
   - lsb-release
 
 
+docker_repository_apt_filename: docker
+docker_repository_url: "https://download.docker.com/{{ ansible_facts.system | lower }}/{{ ansible_facts.distribution | lower }}"
 
 docker_gpg_key_url: "https://download.docker.com/{{ ansible_facts.system | lower }}/{{ ansible_facts.distribution | lower }}/gpg"
 docker_gpg_key_filename: docker.asc
-docker_repository_url: "https://download.docker.com/{{ ansible_facts.system | lower }}/{{ ansible_facts.distribution | lower }}"
-docker_repository_apt_filename: docker
+docker_gpg_key_filepath: "{{ apt_keyring_directory }}/{{ docker_gpg_key_filename }}"
 docker_arch_map:
   x86_64: amd64
 docker_repository_apt_defintion: "deb [arch={{ docker_arch_map[ansible_facts.architecture] }} signed-by={{ apt_keyring_directory }}/{{ docker_gpg_key_filename }}] {{ docker_repository_url }} {{ ansible_facts.distribution_release }} stable"
-
 
 
 docker_data_dir: /var/lib/docker
@@ -63,3 +63,12 @@ docker_zfs_properties:
 
 
 docker_users: []
+
+
+docker_architecture_map:
+  x86_64: amd64
+
+
+
+
+root_group: root

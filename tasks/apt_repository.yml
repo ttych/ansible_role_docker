@@ -13,15 +13,26 @@
     - name: download Docker GPG key
       ansible.builtin.get_url:
         url: "{{ docker_gpg_key_url }}"
-        dest: "{{ apt_keyring_directory }}/{{ docker_gpg_key_filename }}"
+        dest: "{{ docker_gpg_key_filepath }}"
         mode: '0644'
 
 
+    - name: delete old docker.list repository definition
+      ansible.builtin.file:
+        path: "{{ apt_sources_list_d }}/{{ docker_repository_apt_filename }}.list"
+        state: absent
+
     - name: add Docker repository
-      ansible.builtin.apt_repository:
-        repo: "{{ docker_repository_apt_defintion }}"
+      ansible.builtin.deb822_repository:
+        name: "{{ docker_repository_apt_filename }}"
+        types: deb
+        uris: "{{ docker_repository_url }}"
+        suites: "{{ ansible_facts.distribution_release }}"
+        components: stable
+        architectures: "{{ docker_architecture_map[ansible_facts.architecture] }}"
+        signed_by: "{{ docker_gpg_key_filepath }}"
         state: present
-        filename: "{{ docker_repository_apt_filename }}"
+
 
     - name: update apt cache
       ansible.builtin.apt:
